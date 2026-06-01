@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open Impact | Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-page">
+    <header class="site-header">
+        <div class="container nav-wrap">
+            <a class="brand" href="index.html">
+                <img src="assets/logo.svg" alt="Open Impact logo" class="brand-logo">
+                <span>OPEN IMPACT</span>
+            </a>
+            <nav class="site-nav">
+                <a class="nav-link" href="index.html">Home</a>
+                <a class="nav-link" href="services.html">Services</a>
+                <a class="nav-link" href="about.html">About Us</a>
+                <a class="nav-link active" href="dashboard.html">Dashboard</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="dashboard reveal">
+            <aside class="sidebar premium-sidebar">
+                <div class="search-box">
+                    <input type="text" id="search" placeholder="Search by ward, project, or department">
+                    <button id="search-btn" class="btn btn-primary"><i class="fas fa-search"></i></button>
+                </div>
+                <div class="filter-actions">
+                    <button id="reset-filters" class="btn btn-secondary"><i class="fas fa-rotate-left"></i> Reset Filters</button>
+                    <p id="filter-result-count" class="filter-result-count">Showing all projects</p>
+                </div>
+
+                <div class="filter-section">
+                    <h3>Category Filters</h3>
+                    <div class="filter-options">
+                        <label><input type="checkbox" value="roads" checked> Roads</label>
+                        <label><input type="checkbox" value="parks" checked> Parks</label>
+                        <label><input type="checkbox" value="education" checked> Education</label>
+                        <label><input type="checkbox" value="healthcare" checked> Healthcare</label>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <h3>Status Filters</h3>
+                    <div class="filter-options">
+                        <label><input type="checkbox" value="completed" checked> Completed</label>
+                        <label><input type="checkbox" value="in-progress" checked> In Progress</label>
+                        <label><input type="checkbox" value="delayed" checked> Delayed</label>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <h3>Budget Range</h3>
+                    <div class="filter-options">
+                        <label>Min: <input type="number" id="min-budget" placeholder="0" min="0"></label>
+                        <label>Max: <input type="number" id="max-budget" placeholder="10000000" min="0"></label>
+                        <button id="apply-budget-filter" class="btn btn-secondary">Apply</button>
+                    </div>
+                </div>
+
+                <div class="summary-section">
+                    <h3>Spending Summary</h3>
+                    <div class="summary-cards">
+                        <div class="summary-card">
+                            <h4>Total Budget</h4>
+                            <p class="amount">Loading...</p>
+                        </div>
+                        <div class="summary-card">
+                            <h4>Actual Spending</h4>
+                            <p class="amount">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="impact-legend">
+                    <h3>Impact Indicators</h3>
+                    <div class="legend-item"><span class="legend-color completed"></span><span>Completed</span></div>
+                    <div class="legend-item"><span class="legend-color in-progress"></span><span>In Progress</span></div>
+                    <div class="legend-item"><span class="legend-color delayed"></span><span>Delayed</span></div>
+                </div>
+                
+            </aside>
+
+            <section class="visualization">
+                <div id="map"></div>
+                <div class="project-details-panel" id="project-details">
+                    <h3>Project Details</h3>
+                    <p>Select a project marker to view full details.</p>
+                    <ul class="bullet-list">
+                        <li>Use filters on the left to narrow results quickly</li>
+                        <li>Click <strong>Full Detail</strong> inside a project card for deep analytics</li>
+                        <li>Use journey controls and back-to-top for smooth navigation</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div id="chatbot-container" class="chatbot-container">
+        <div id="chatbot-window" class="chatbot-window">
+            <div class="chatbot-header">
+                <h4>Project Assistant</h4>
+                <button id="close-chatbot" class="close-btn" aria-label="Close chatbot">&times;</button>
+            </div>
+            <div class="chatbot-messages" id="chatbot-messages">
+                <div class="bot-message">
+                    <p>Hello! Tell me your location (for example, "Central" or "Ward 5") and I will find relevant projects.</p>
+                </div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatbot-input" placeholder="Type your location...">
+                <button id="send-message" class="btn btn-primary"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+        <div id="chatbot-button" class="chatbot-button"><i class="fas fa-comments"></i></div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <p>&copy; 2026 Open Impact. Building trust through transparent public data.</p>
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="services.html">Services</a>
+                <a href="about.html">About Us</a>
+                <a href="dashboard.html">Dashboard</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="data.js"></script>
+    <script src="ui.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

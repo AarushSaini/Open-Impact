@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open Impact | Project Details</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+</head>
+<body class="full-detail-page">
+    <header class="site-header">
+        <div class="container nav-wrap">
+            <a class="brand" href="index.html">
+                <img src="assets/logo.svg" alt="Open Impact logo" class="brand-logo">
+                <span>OPEN IMPACT</span>
+            </a>
+            <nav class="site-nav">
+                <a class="nav-link" href="index.html">Home</a>
+                <a class="nav-link" href="services.html">Services</a>
+                <a class="nav-link" href="about.html">About Us</a>
+                <a class="nav-link active" href="dashboard.html">Dashboard</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container detail-container">
+        <div class="powerbi-dashboard">
+            <div class="kpi-cards reveal">
+                <div class="kpi-card"><div class="kpi-content"><h4>Budget</h4><p class="kpi-value" id="detail-total-budget">-</p></div></div>
+                <div class="kpi-card"><div class="kpi-content"><h4>Actual Spending</h4><p class="kpi-value" id="detail-total-spending">-</p></div></div>
+                <div class="kpi-card"><div class="kpi-content"><h4>Projects Count</h4><p class="kpi-value" id="projects-count">-</p></div></div>
+                <div class="kpi-card"><div class="kpi-content"><h4>Completion</h4><p class="kpi-value" id="avg-completion">-</p></div></div>
+            </div>
+
+            <div class="project-title-section reveal detail-title" id="project-title-section">
+                <h2>Project Details</h2>
+                <div class="project-status">Loading...</div>
+            </div>
+
+            <div class="dashboard-grid reveal">
+                <div class="dashboard-card">
+                    <div class="card-header"><h3>Project Overview</h3></div>
+                    <div class="card-content" id="project-overview">Loading project details...</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-header"><h3>Budget vs Actual</h3></div>
+                    <div class="card-content chart-container"><canvas id="budgetChart"></canvas></div>
+                    <p class="chart-explainer" id="budget-chart-note">This chart compares allocated budget and actual spending to show utilization efficiency.</p>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-header"><h3>Completion Trend</h3></div>
+                    <div class="card-content chart-container"><canvas id="completionChart"></canvas></div>
+                    <p class="chart-explainer" id="completion-chart-note">This trend indicates current delivery momentum toward the 100% completion target.</p>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-header"><h3>Impact Gauge</h3></div>
+                    <div class="card-content chart-container"><canvas id="impactGauge"></canvas></div>
+                    <p class="chart-explainer" id="impact-chart-note">Higher impact score indicates stronger conversion of spending into measurable project progress.</p>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-header"><h3>Timeline Health</h3></div>
+                    <div class="card-content chart-container"><canvas id="timelineHealthChart"></canvas></div>
+                    <p class="chart-explainer" id="timeline-chart-note">Compare time progress, work completion, and spend utilization to identify whether execution is balanced.</p>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-header"><h3>Category Benchmark</h3></div>
+                    <div class="card-content chart-container"><canvas id="benchmarkChart"></canvas></div>
+                    <p class="chart-explainer" id="benchmark-chart-note">This benchmark shows whether the project is performing above or below average for its category.</p>
+                </div>
+                <div class="dashboard-card full-width">
+                    <div class="card-header"><h3>Project Brief & Talking Points</h3></div>
+                    <div class="card-content" id="project-brief"></div>
+                </div>
+                <div class="dashboard-card full-width">
+                    <div class="card-header"><h3>Description</h3></div>
+                    <div class="card-content" id="project-description"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <p>&copy; 2026 Open Impact. Building trust through transparent public data.</p>
+            <div class="footer-links">
+                <a href="index.html">Home</a>
+                <a href="services.html">Services</a>
+                <a href="about.html">About Us</a>
+                <a href="dashboard.html">Dashboard</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="data.js"></script>
+    <script src="ui.js"></script>
+    <script>
+        function formatCurrency(amount) {
+            if (amount >= 10000000) return "₹" + (amount / 10000000).toFixed(2) + " Cr";
+            if (amount >= 100000) return "₹" + (amount / 100000).toFixed(2) + " Lakh";
+            return "₹" + Number(amount).toLocaleString("en-IN");
+        }
+
+        function getProject(category, id) {
+            if (!governmentSpendingData) return null;
+            if (category === "roads") return governmentSpendingData.roadProjects.find((p) => p.id === id);
+            if (category === "parks") return governmentSpendingData.parkProjects.find((p) => p.id === id);
+            if (category === "education") return governmentSpendingData.educationProjects.find((p) => p.id === id);
+            if (category === "healthcare") return governmentSpendingData.healthcareProjects.find((p) => p.id === id);
+            return null;
+        }
+
+        function flattenProjects() {
+            return []
+                .concat(governmentSpendingData.roadProjects || [])
+                .concat(governmentSpendingData.parkProjects || [])
+                .concat(governmentSpendingData.educationProjects || [])
+                .concat(governmentSpendingData.healthcareProjects || []);
+        }
+
+        function getCategoryProjects(category) {
+            if (category === "roads") return governmentSpendingData.roadProjects || [];
+            if (category === "parks") return governmentSpendingData.parkProjects || [];
+            if (category === "education") return governmentSpendingData.educationProjects || [];
+            if (category === "healthcare") return governmentSpendingData.healthcareProjects || [];
+            return [];
+        }
+
+        function titleCaseStatus(status) {
+            return String(status || "")
+                .split("-")
+                .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+                .join(" ");
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const params = new URLSearchParams(window.location.search);
+            const category = params.get("category") || "roads";
+            const id = params.get("id");
+            let project = getProject(category, id);
+
+            if (!project) {
+                project = (governmentSpendingData.roadProjects || [])[0];
+            }
+            if (!project) {
+                return;
+            }
+
+            const all = flattenProjects();
+            const totalCompletion = all.reduce((sum, p) => sum + p.completionPercentage, 0);
+            const avgCompletion = all.length ? Math.round(totalCompletion / all.length) : 0;
+
+            document.getElementById("detail-total-budget").textContent = formatCurrency(project.budget);
+            document.getElementById("detail-total-spending").textContent = formatCurrency(project.actualSpending);
+            document.getElementById("projects-count").textContent = all.length.toString();
+            document.getElementById("avg-completion").textContent = avgCompletion + "%";
+
+            document.getElementById("project-title-section").innerHTML = `
+                <h2>${project.name}</h2>
+                <div class="project-status ${project.status}">${titleCaseStatus(project.status)}</div>
+            `;
+
+            document.getElementById("project-overview").innerHTML = `
+                <div class="detail-overview-grid">
+                    <div class="detail-item"><span>Ward</span><strong>${project.ward}</strong></div>
+                    <div class="detail-item"><span>Department</span><strong>${project.department}</strong></div>
+                    <div class="detail-item"><span>Start Date</span><strong>${new Date(project.startDate).toLocaleDateString()}</strong></div>
+                    <div class="detail-item"><span>End Date</span><strong>${new Date(project.endDate).toLocaleDateString()}</strong></div>
+                    <div class="detail-item"><span>Completion</span><strong>${project.completionPercentage}%</strong></div>
+                    <div class="detail-item"><span>Impact Score</span><strong>${Number(project.impactScore || 0).toFixed(2)}</strong></div>
+                </div>
+            `;
+            document.getElementById("project-description").innerHTML = `
+                <p>${project.description}</p>
+                <div class="detail-description-note">This detail view combines project context, spending analytics, timeline progression, and impact signals for faster public understanding and review.</div>
+            `;
+
+            const today = new Date();
+            const start = new Date(project.startDate);
+            const end = new Date(project.endDate);
+            const totalDurationDays = Math.max(1, Math.ceil((end - start) / (1000 * 60 * 60 * 24)));
+            const elapsedDays = Math.min(totalDurationDays, Math.max(0, Math.ceil((today - start) / (1000 * 60 * 60 * 24))));
+            const timeProgress = Math.min(100, Math.round((elapsedDays / totalDurationDays) * 100));
+            const completionGap = project.completionPercentage - timeProgress;
+            const budgetUtilization = Math.round((project.actualSpending / project.budget) * 100);
+            const projectedCompletionDate = new Date(start.getTime() + Math.ceil((elapsedDays / Math.max(project.completionPercentage, 1)) * 100) * 24 * 60 * 60 * 1000);
+            const impact = Math.max(0, Math.min(1, parseFloat(project.impactScore || 0)));
+            const impactLabel = impact >= 0.8 ? "high" : impact >= 0.5 ? "moderate" : "low";
+
+            document.getElementById("project-brief").innerHTML = `
+                <div class="brief-grid">
+                    <div class="brief-card">
+                        <h4>Executive Summary</h4>
+                        <ul>
+                            <li>Project is currently <strong>${project.status}</strong> with <strong>${project.completionPercentage}%</strong> work completed.</li>
+                            <li>Budget utilization stands at <strong>${budgetUtilization}%</strong> (${formatCurrency(project.actualSpending)} of ${formatCurrency(project.budget)}).</li>
+                            <li>Timeline progress is <strong>${timeProgress}%</strong> with a delivery variance of <strong>${completionGap >= 0 ? "+" : ""}${completionGap}%</strong>.</li>
+                            <li>Estimated completion at current pace: <strong>${projectedCompletionDate.toLocaleDateString()}</strong>.</li>
+                        </ul>
+                    </div>
+                    <div class="brief-card">
+                        <h4>Key Talking Points</h4>
+                        <ul>
+                            <li>Department: <strong>${project.department}</strong></li>
+                            <li>Geographic focus: <strong>${project.ward}</strong></li>
+                            <li>Impact score: <strong>${Number(project.impactScore || 0).toFixed(2)}</strong> (higher is better)</li>
+                            <li>Delivery health: <strong>${completionGap >= 0 ? "Ahead/On Track" : "Needs Acceleration"}</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById("budget-chart-note").textContent =
+                `Budget utilization is ${budgetUtilization}%. Values near 100% indicate strong fund deployment; values much above 100% indicate overrun risk.`;
+            document.getElementById("completion-chart-note").textContent =
+                `Completion is currently ${project.completionPercentage}% against expected time progress of ${timeProgress}%, giving a variance of ${completionGap >= 0 ? "+" : ""}${completionGap}%.`;
+            document.getElementById("impact-chart-note").textContent =
+                `Impact score is ${impact.toFixed(2)} (${impactLabel} impact). Higher values indicate better alignment between spending and execution outcomes.`;
+            document.getElementById("timeline-chart-note").textContent =
+                `If completion stays below time progress for long, delivery acceleration is usually needed. Current status: ${completionGap >= 0 ? "on track / ahead" : "behind schedule"}.`;
+
+            new Chart(document.getElementById("budgetChart").getContext("2d"), {
+                type: "bar",
+                data: {
+                    labels: ["Budget", "Actual"],
+                    datasets: [{
+                        data: [project.budget, project.actualSpending],
+                        backgroundColor: ["rgba(30,78,216,0.55)", "rgba(0,184,148,0.6)"]
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            new Chart(document.getElementById("completionChart").getContext("2d"), {
+                type: "line",
+                data: {
+                    labels: ["Start", "Mid", "Current", "Target"],
+                    datasets: [{
+                        data: [0, Math.max(project.completionPercentage - 20, 0), project.completionPercentage, 100],
+                        borderColor: "rgba(30,78,216,1)",
+                        fill: false,
+                        tension: 0.35
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { max: 100, beginAtZero: true } } }
+            });
+
+            new Chart(document.getElementById("impactGauge").getContext("2d"), {
+                type: "doughnut",
+                data: {
+                    labels: ["Impact", "Remaining"],
+                    datasets: [{ data: [impact, 1 - impact], backgroundColor: ["rgba(0,184,148,0.8)", "rgba(220,230,248,0.8)"], borderWidth: 0 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: "72%", plugins: { legend: { display: false } } }
+            });
+
+            new Chart(document.getElementById("timelineHealthChart").getContext("2d"), {
+                type: "bar",
+                data: {
+                    labels: ["Time Progress", "Work Completion", "Budget Utilization"],
+                    datasets: [{
+                        data: [timeProgress, project.completionPercentage, Math.min(budgetUtilization, 100)],
+                        backgroundColor: ["rgba(33,72,214,0.65)", "rgba(0,184,148,0.65)", "rgba(111,94,255,0.65)"],
+                        borderColor: ["rgba(33,72,214,1)", "rgba(0,184,148,1)", "rgba(111,94,255,1)"],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, max: 100 } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            const categoryProjects = getCategoryProjects(category);
+            const categoryAverageCompletion = categoryProjects.length
+                ? Math.round(categoryProjects.reduce((sum, p) => sum + p.completionPercentage, 0) / categoryProjects.length)
+                : 0;
+            const categoryAverageUtilization = categoryProjects.length
+                ? Math.round(categoryProjects.reduce((sum, p) => sum + ((p.actualSpending / p.budget) * 100), 0) / categoryProjects.length)
+                : 0;
+            new Chart(document.getElementById("benchmarkChart").getContext("2d"), {
+                type: "radar",
+                data: {
+                    labels: ["Completion", "Budget Utilization", "Impact x100"],
+                    datasets: [
+                        {
+                            label: "This Project",
+                            data: [project.completionPercentage, Math.min(budgetUtilization, 100), Math.round(impact * 100)],
+                            borderColor: "rgba(33,72,214,1)",
+                            backgroundColor: "rgba(33,72,214,0.18)",
+                            pointBackgroundColor: "rgba(33,72,214,1)"
+                        },
+                        {
+                            label: "Category Average",
+                            data: [categoryAverageCompletion, Math.min(categoryAverageUtilization, 100), Math.round((categoryProjects.reduce((sum, p) => sum + Number(p.impactScore || 0), 0) / Math.max(categoryProjects.length, 1)) * 100)],
+                            borderColor: "rgba(0,184,148,1)",
+                            backgroundColor: "rgba(0,184,148,0.14)",
+                            pointBackgroundColor: "rgba(0,184,148,1)"
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { r: { beginAtZero: true, max: 100 } }
+                }
+            });
+            document.getElementById("benchmark-chart-note").textContent =
+                `Project completion (${project.completionPercentage}%) is compared with category average (${categoryAverageCompletion}%). This helps identify relative performance, not just standalone progress.`;
+        });
+    </script>
+</body>
+</html>
